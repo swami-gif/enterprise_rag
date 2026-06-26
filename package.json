@@ -1,0 +1,22 @@
+{
+  "name": "enterprise-knowledge-assistant-rag-system",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Enterprise Knowledge Assistant with document processing, RAG, MySQL, Prisma, React, and Express.",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "install:all": "npm install",
+    "dev": "concurrently \"npm run dev --workspace server\" \"npm run dev --workspace client\"",
+    "build": "npm run build --workspace server && npm run build --workspace client",
+    "lint": "npm run lint --workspace client",
+    "prisma:generate": "npm run prisma:generate --workspace server",
+    "prisma:migrate": "npm run prisma:migrate --workspace server",
+    "seed": "npm run seed --workspace server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

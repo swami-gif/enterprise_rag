@@ -1,0 +1,1 @@
+Leave policy: Employees may request annual leave through the HR portal. Managers review requests within two business days. Security controls require multi-factor authentication for all privileged accounts.

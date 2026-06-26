@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  INDEXED
+  FAILED
+}
+
+enum FileType {
+  PDF
+  DOCX
+  TXT
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  password     String
+  role         Role          @default(USER)
+  createdAt    DateTime      @default(now())
+  documents    Document[]
+  chatHistory  ChatHistory[]
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @db.VarChar(191)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Document {
+  id             String         @id @default(cuid())
+  name           String
+  originalName   String
+  type           FileType
+  mimeType       String
+  size           Int
+  storagePath    String
+  uploadDate     DateTime       @default(now())
+  status         DocumentStatus @default(UPLOADED)
+  uploadedById   String
+  checksum       String         @db.VarChar(191)
+  extractedText  String?        @db.LongText
+  errorMessage   String?        @db.LongText
+  processingTime Int?
+  uploadedBy     User           @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+  chunks         DocumentChunk[]
+
+  @@unique([uploadedById, checksum])
+  @@index([status])
+  @@index([type])
+}
+
+model DocumentChunk {
+  id              String   @id @default(cuid())
+  documentId      String
+  chunkIndex      Int
+  chunkText       String   @db.LongText
+  embeddingId     String?  @db.VarChar(191)
+  embeddingVector String?  @db.LongText
+  tokenCount      Int      @default(0)
+  createdAt       DateTime @default(now())
+  document        Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, chunkIndex])
+  @@index([documentId])
+}
+
+model ChatHistory {
+  id               String   @id @default(cuid())
+  userId           String
+  question         String   @db.LongText
+  answer           String   @db.LongText
+  confidenceScore  Float    @default(0)
+  responseTimeMs   Int      @default(0)
+  wasAnswered      Boolean  @default(false)
+  sources          String?  @db.LongText
+  createdAt        DateTime @default(now())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
